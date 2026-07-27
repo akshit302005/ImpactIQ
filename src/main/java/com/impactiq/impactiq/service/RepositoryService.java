@@ -1,0 +1,27 @@
+package com.impactiq.impactiq.service;
+
+import com.impactiq.impactiq.git.GitCloneService;
+import com.impactiq.impactiq.parser.ProjectParser;
+import org.springframework.stereotype.Service;
+
+@Service
+public class RepositoryService {
+
+    private final GitCloneService gitCloneService;
+    private final ProjectParser projectParser;
+
+    public RepositoryService(GitCloneService gitCloneService,
+                             ProjectParser projectParser) {
+        this.gitCloneService = gitCloneService;
+        this.projectParser = projectParser;
+    }
+
+    public String cloneRepository(String repositoryUrl) {
+
+        String repositoryPath = gitCloneService.cloneRepository(repositoryUrl);
+
+        projectParser.scanProject(repositoryPath);
+
+        return repositoryPath;
+    }
+}
