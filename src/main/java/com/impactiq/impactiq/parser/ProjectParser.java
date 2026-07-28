@@ -1,7 +1,15 @@
 package com.impactiq.impactiq.parser;
 
+import com.impactiq.impactiq.analyzer.ComplexityAnalyzer;
+import com.impactiq.impactiq.analyzer.ComplexityReport;
 import com.impactiq.impactiq.dto.ParsedClass;
+import com.impactiq.impactiq.metrics.MetricsCalculator;
+import com.impactiq.impactiq.metrics.ProjectMetrics;
+import com.impactiq.impactiq.report.AnalysisReport;
+import com.impactiq.impactiq.report.ProjectReport;
+import com.impactiq.impactiq.report.ReportGenerator;
 import com.impactiq.impactiq.ruleengine.RuleEngine;
+import com.impactiq.impactiq.ruleengine.RuleResult;
 import org.springframework.stereotype.Service;
 
 import java.io.File;
@@ -13,21 +21,33 @@ public class ProjectParser {
     private final JavaFileScanner javaFileScanner;
     private final JavaParserService javaParserService;
     private final RuleEngine ruleEngine;
+    private final MetricsCalculator metricsCalculator;
+    private final ReportGenerator reportGenerator;
 
-    public ProjectParser(JavaFileScanner javaFileScanner,
-                         JavaParserService javaParserService,
-                         RuleEngine ruleEngine) {
+    private final ComplexityAnalyzer complexityAnalyzer;
+
+    public ProjectParser(
+            JavaFileScanner javaFileScanner,
+            JavaParserService javaParserService,
+            RuleEngine ruleEngine,
+            MetricsCalculator metricsCalculator,
+            ReportGenerator reportGenerator,
+            ComplexityAnalyzer complexityAnalyzer) {
 
         this.javaFileScanner = javaFileScanner;
         this.javaParserService = javaParserService;
         this.ruleEngine = ruleEngine;
+        this.metricsCalculator = metricsCalculator;
+        this.reportGenerator = reportGenerator;
+        this.complexityAnalyzer = complexityAnalyzer;
     }
 
-    public void scanProject(String repositoryPath) {
+    public ProjectReport scanProject(String repositoryPath) {
 
         List<File> files = javaFileScanner.scanJavaFiles(repositoryPath);
 
-        System.out.println("\n========== PROJECT ANALYSIS ==========\n");
+        ProjectReport projectReport = new ProjectReport();
+        projectReport.setRepositoryName(new File(repositoryPath).getName());
 
         for (File file : files) {
 
@@ -37,19 +57,30 @@ public class ProjectParser {
                 continue;
             }
 
-            System.out.println("--------------------------------");
-            System.out.println("Package      : " + parsedClass.getPackageName());
-            System.out.println("Class        : " + parsedClass.getClassName());
-            System.out.println("Methods      : " + parsedClass.getMethods());
-            System.out.println("Fields       : " + parsedClass.getFields());
-            System.out.println("Annotations  : " + parsedClass.getAnnotations());
-            System.out.println("Extends      : " + parsedClass.getExtendsClass());
-            System.out.println("Implements   : " + parsedClass.getImplementedInterfaces());
+            List<RuleResult> ruleResults = ruleEngine.evaluate(parsedClass);
 
-            // Evaluate rules
-            ruleEngine.evaluate(parsedClass);
+            ComplexityReport complexityReport =
+                    complexityAnalyzer.analyze(parsedClass);
+
+            AnalysisReport analysisReport = new AnalysisReport();
+
+            analysisReport.setParsedClass(parsedClass);
+            analysisReport.setRuleResults(ruleResults);
+            analysisReport.setComplexityReport(
+                    complexityAnalyzer.analyze(parsedClass)
+            );
+
+            projectReport.addReport(analysisReport);
         }
 
-        System.out.println("\n======================================");
+        ProjectMetrics metrics = metricsCalculator.calculate(projectReport);
+
+        projectReport.setProjectMetrics(metrics);
+
+        // Generate console report
+        reportGenerator.generate(projectReport);
+
+        // Return the report for future API/AI/database use
+        return projectReport;
     }
 }

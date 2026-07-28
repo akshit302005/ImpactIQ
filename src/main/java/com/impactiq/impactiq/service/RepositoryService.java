@@ -2,6 +2,7 @@ package com.impactiq.impactiq.service;
 
 import com.impactiq.impactiq.git.GitCloneService;
 import com.impactiq.impactiq.parser.ProjectParser;
+import com.impactiq.impactiq.report.ProjectReport;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -12,16 +13,15 @@ public class RepositoryService {
 
     public RepositoryService(GitCloneService gitCloneService,
                              ProjectParser projectParser) {
+
         this.gitCloneService = gitCloneService;
         this.projectParser = projectParser;
     }
 
-    public String cloneRepository(String repositoryUrl) {
+    public ProjectReport analyzeRepository(String repositoryUrl) {
 
         String repositoryPath = gitCloneService.cloneRepository(repositoryUrl);
 
-        projectParser.scanProject(repositoryPath);
-
-        return repositoryPath;
+        return projectParser.scanProject(repositoryPath);
     }
 }

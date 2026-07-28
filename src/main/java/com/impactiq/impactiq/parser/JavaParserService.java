@@ -40,6 +40,10 @@ public class JavaParserService {
 
             ParsedClass parsedClass = new ParsedClass();
 
+            // -------------------------------------------------
+            // Basic Information
+            // -------------------------------------------------
+
             parsedClass.setPackageName(
                     cu.getPackageDeclaration()
                             .map(pd -> pd.getNameAsString())
@@ -52,21 +56,56 @@ public class JavaParserService {
 
             parsedClass.setAbstract(clazz.isAbstract());
 
-            // ------------------------
+            // -------------------------------------------------
+            // Constructors
+            // -------------------------------------------------
+
+            parsedClass.setConstructorCount(
+                    clazz.getConstructors().size()
+            );
+
+            // -------------------------------------------------
             // Methods
-            // ------------------------
+            // -------------------------------------------------
 
             List<String> methods = new ArrayList<>();
 
+            int publicMethods = 0;
+            int privateMethods = 0;
+            int protectedMethods = 0;
+            int staticMethods = 0;
+
             for (MethodDeclaration method : clazz.getMethods()) {
+
                 methods.add(method.getNameAsString());
+
+                if (method.isPublic()) {
+                    publicMethods++;
+                }
+
+                if (method.isPrivate()) {
+                    privateMethods++;
+                }
+
+                if (method.isProtected()) {
+                    protectedMethods++;
+                }
+
+                if (method.isStatic()) {
+                    staticMethods++;
+                }
             }
 
             parsedClass.setMethods(methods);
 
-            // ------------------------
+            parsedClass.setPublicMethodCount(publicMethods);
+            parsedClass.setPrivateMethodCount(privateMethods);
+            parsedClass.setProtectedMethodCount(protectedMethods);
+            parsedClass.setStaticMethodCount(staticMethods);
+
+            // -------------------------------------------------
             // Fields
-            // ------------------------
+            // -------------------------------------------------
 
             List<String> fields = new ArrayList<>();
 
@@ -75,14 +114,13 @@ public class JavaParserService {
                 field.getVariables().forEach(variable ->
                         fields.add(variable.getNameAsString())
                 );
-
             }
 
             parsedClass.setFields(fields);
 
-            // ------------------------
+            // -------------------------------------------------
             // Annotations
-            // ------------------------
+            // -------------------------------------------------
 
             List<String> annotations = new ArrayList<>();
 
@@ -92,9 +130,9 @@ public class JavaParserService {
 
             parsedClass.setAnnotations(annotations);
 
-            // ------------------------
-            // Extends
-            // ------------------------
+            // -------------------------------------------------
+            // Inheritance
+            // -------------------------------------------------
 
             if (!clazz.getExtendedTypes().isEmpty()) {
 
@@ -104,12 +142,11 @@ public class JavaParserService {
                                 .get()
                                 .getNameAsString()
                 );
-
             }
 
-            // ------------------------
-            // Implements
-            // ------------------------
+            // -------------------------------------------------
+            // Implemented Interfaces
+            // -------------------------------------------------
 
             List<String> interfaces = new ArrayList<>();
 
@@ -119,13 +156,25 @@ public class JavaParserService {
 
             parsedClass.setImplementedInterfaces(interfaces);
 
+            // -------------------------------------------------
+            // Lines of Code
+            // -------------------------------------------------
+
+            if (clazz.getBegin().isPresent() && clazz.getEnd().isPresent()) {
+
+                int lineCount =
+                        clazz.getEnd().get().line
+                                - clazz.getBegin().get().line + 1;
+
+                parsedClass.setLineCount(lineCount);
+            }
+
             return parsedClass;
 
         } catch (Exception e) {
 
             e.printStackTrace();
             return null;
-
         }
     }
 }

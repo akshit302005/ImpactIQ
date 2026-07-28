@@ -3,6 +3,7 @@ package com.impactiq.impactiq.ruleengine;
 import com.impactiq.impactiq.dto.ParsedClass;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -14,21 +15,14 @@ public class RuleEngine {
         this.rules = rules;
     }
 
-    public void evaluate(ParsedClass parsedClass) {
+    public List<RuleResult> evaluate(ParsedClass parsedClass) {
 
-        System.out.println("\n========== RULE ENGINE ==========");
+        List<RuleResult> results = new ArrayList<>();
 
         for (Rule rule : rules) {
-
-            RuleResult result = rule.evaluate(parsedClass);
-
-            System.out.println("--------------------------------");
-            System.out.println("Rule      : " + result.getRuleName());
-            System.out.println("Passed    : " + result.isPassed());
-            System.out.println("Severity  : " + result.getSeverity());
-            System.out.println("Message   : " + result.getMessage());
+            results.add(rule.evaluate(parsedClass));
         }
 
-        System.out.println("=================================\n");
+        return results;
     }
 }

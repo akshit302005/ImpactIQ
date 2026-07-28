@@ -20,6 +20,18 @@ public class ParsedClass {
     private String extendsClass;
     private List<String> implementedInterfaces;
 
+    private int constructorCount;
+
+    private int publicMethodCount;
+
+    private int privateMethodCount;
+
+    private int protectedMethodCount;
+
+    private int staticMethodCount;
+
+    private int lineCount;
+
     public ParsedClass() {
     }
 
@@ -99,5 +111,53 @@ public class ParsedClass {
 
     public void setImplementedInterfaces(List<String> implementedInterfaces) {
         this.implementedInterfaces = implementedInterfaces;
+    }
+
+    public int getConstructorCount() {
+        return constructorCount;
+    }
+
+    public void setConstructorCount(int constructorCount) {
+        this.constructorCount = constructorCount;
+    }
+
+    public int getPublicMethodCount() {
+        return publicMethodCount;
+    }
+
+    public void setPublicMethodCount(int publicMethodCount) {
+        this.publicMethodCount = publicMethodCount;
+    }
+
+    public int getPrivateMethodCount() {
+        return privateMethodCount;
+    }
+
+    public void setPrivateMethodCount(int privateMethodCount) {
+        this.privateMethodCount = privateMethodCount;
+    }
+
+    public int getProtectedMethodCount() {
+        return protectedMethodCount;
+    }
+
+    public void setProtectedMethodCount(int protectedMethodCount) {
+        this.protectedMethodCount = protectedMethodCount;
+    }
+
+    public int getStaticMethodCount() {
+        return staticMethodCount;
+    }
+
+    public void setStaticMethodCount(int staticMethodCount) {
+        this.staticMethodCount = staticMethodCount;
+    }
+
+    public int getLineCount() {
+        return lineCount;
+    }
+
+    public void setLineCount(int lineCount) {
+        this.lineCount = lineCount;
     }
 }
