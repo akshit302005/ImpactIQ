@@ -6,7 +6,12 @@ import com.github.javaparser.ast.CompilationUnit;
 import com.github.javaparser.ast.body.ClassOrInterfaceDeclaration;
 import com.github.javaparser.ast.body.FieldDeclaration;
 import com.github.javaparser.ast.body.MethodDeclaration;
+import com.github.javaparser.ast.expr.MethodCallExpr;
+import com.github.javaparser.ast.expr.ObjectCreationExpr;
+import com.github.javaparser.ast.expr.StringLiteralExpr;
 import com.impactiq.impactiq.dto.ParsedClass;
+import com.impactiq.impactiq.dto.ParsedField;
+import com.impactiq.impactiq.dto.ParsedMethod;
 import org.springframework.stereotype.Service;
 
 import java.io.File;
@@ -51,9 +56,7 @@ public class JavaParserService {
             );
 
             parsedClass.setClassName(clazz.getNameAsString());
-
             parsedClass.setInterface(clazz.isInterface());
-
             parsedClass.setAbstract(clazz.isAbstract());
 
             // -------------------------------------------------
@@ -68,7 +71,7 @@ public class JavaParserService {
             // Methods
             // -------------------------------------------------
 
-            List<String> methods = new ArrayList<>();
+            List<ParsedMethod> methods = new ArrayList<>();
 
             int publicMethods = 0;
             int privateMethods = 0;
@@ -77,23 +80,85 @@ public class JavaParserService {
 
             for (MethodDeclaration method : clazz.getMethods()) {
 
-                methods.add(method.getNameAsString());
+                ParsedMethod parsedMethod = new ParsedMethod();
 
-                if (method.isPublic()) {
-                    publicMethods++;
+                // Name
+                parsedMethod.setMethodName(method.getNameAsString());
+
+                // Return Type
+                parsedMethod.setReturnType(method.getType().asString());
+
+                // Parameters
+                method.getParameters().forEach(parameter ->
+                        parsedMethod.getParameters().add(parameter.toString())
+                );
+
+                // Annotations
+                method.getAnnotations().forEach(annotation ->
+                        parsedMethod.getAnnotations().add(annotation.getNameAsString())
+                );
+
+                // Modifiers
+                parsedMethod.setPublic(method.isPublic());
+                parsedMethod.setPrivate(method.isPrivate());
+                parsedMethod.setProtected(method.isProtected());
+                parsedMethod.setStatic(method.isStatic());
+
+                if (method.isPublic()) publicMethods++;
+                if (method.isPrivate()) privateMethods++;
+                if (method.isProtected()) protectedMethods++;
+                if (method.isStatic()) staticMethods++;
+
+                // Method Body
+                parsedMethod.setMethodBody(
+                        method.getBody()
+                                .map(Object::toString)
+                                .orElse("")
+                );
+
+                // Method Calls
+                method.findAll(MethodCallExpr.class)
+                        .forEach(call -> {
+
+                            String fullCall;
+
+                            if (call.getScope().isPresent()) {
+                                fullCall = call.getScope().get().toString()
+                                        + "."
+                                        + call.getNameAsString();
+                            } else {
+                                fullCall = call.getNameAsString();
+                            }
+
+                            parsedMethod.getMethodCalls().add(fullCall);
+                        });
+
+                // String Literals
+                method.findAll(StringLiteralExpr.class)
+                        .forEach(literal ->
+                                parsedMethod.getStringLiterals()
+                                        .add(literal.getValue())
+                        );
+
+                // Object Creations
+                method.findAll(ObjectCreationExpr.class)
+                        .forEach(object ->
+                                parsedMethod.getObjectCreations()
+                                        .add(object.getType().getNameAsString())
+                        );
+
+                // Line Count
+                if (method.getBegin().isPresent() &&
+                        method.getEnd().isPresent()) {
+
+                    int lineCount =
+                            method.getEnd().get().line
+                                    - method.getBegin().get().line + 1;
+
+                    parsedMethod.setLineCount(lineCount);
                 }
 
-                if (method.isPrivate()) {
-                    privateMethods++;
-                }
-
-                if (method.isProtected()) {
-                    protectedMethods++;
-                }
-
-                if (method.isStatic()) {
-                    staticMethods++;
-                }
+                methods.add(parsedMethod);
             }
 
             parsedClass.setMethods(methods);
@@ -107,19 +172,38 @@ public class JavaParserService {
             // Fields
             // -------------------------------------------------
 
-            List<String> fields = new ArrayList<>();
+            List<ParsedField> fields = new ArrayList<>();
 
             for (FieldDeclaration field : clazz.getFields()) {
 
-                field.getVariables().forEach(variable ->
-                        fields.add(variable.getNameAsString())
-                );
+                field.getVariables().forEach(variable -> {
+
+                    ParsedField parsedField = new ParsedField();
+
+                    // Field Name
+                    parsedField.setFieldName(variable.getNameAsString());
+
+                    // Field Type
+                    parsedField.setFieldType(variable.getType().asString());
+
+                    // Modifiers
+                    parsedField.setStatic(field.isStatic());
+                    parsedField.setFinal(field.isFinal());
+
+                    // Annotations
+                    field.getAnnotations().forEach(annotation ->
+                            parsedField.getAnnotations()
+                                    .add(annotation.getNameAsString())
+                    );
+
+                    fields.add(parsedField);
+                });
             }
 
             parsedClass.setFields(fields);
 
             // -------------------------------------------------
-            // Annotations
+            // Class Annotations
             // -------------------------------------------------
 
             List<String> annotations = new ArrayList<>();
@@ -157,10 +241,11 @@ public class JavaParserService {
             parsedClass.setImplementedInterfaces(interfaces);
 
             // -------------------------------------------------
-            // Lines of Code
+            // Class Line Count
             // -------------------------------------------------
 
-            if (clazz.getBegin().isPresent() && clazz.getEnd().isPresent()) {
+            if (clazz.getBegin().isPresent() &&
+                    clazz.getEnd().isPresent()) {
 
                 int lineCount =
                         clazz.getEnd().get().line

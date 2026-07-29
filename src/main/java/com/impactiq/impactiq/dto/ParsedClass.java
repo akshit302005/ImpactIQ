@@ -1,24 +1,27 @@
 package com.impactiq.impactiq.dto;
 
-import lombok.Getter;
-
+import java.util.ArrayList;
 import java.util.List;
 
 public class ParsedClass {
 
-    @Getter
     private String packageName;
+
     private String className;
 
     private boolean isInterface;
+
     private boolean isAbstract;
 
-    private List<String> methods;
-    private List<String> fields;
-    private List<String> annotations;
+    private List<ParsedMethod> methods = new ArrayList<>();
+
+    private List<ParsedField> fields = new ArrayList<>();
+
+    private List<String> annotations = new ArrayList<>();
 
     private String extendsClass;
-    private List<String> implementedInterfaces;
+
+    private List<String> implementedInterfaces = new ArrayList<>();
 
     private int constructorCount;
 
@@ -37,48 +40,39 @@ public class ParsedClass {
 
     public ParsedClass(String packageName,
                        String className,
-                       List<String> methods) {
+                       List<ParsedMethod> methods) {
 
         this.packageName = packageName;
         this.className = className;
         this.methods = methods;
-
     }
 
-    public String getClassName() {
-        return className;
-    }
+    // ----------------------------
+    // Basic Information
+    // ----------------------------
 
-    public List<String> getMethods() {
-        return methods;
+    public String getPackageName() {
+        return packageName;
     }
 
     public void setPackageName(String packageName) {
         this.packageName = packageName;
     }
 
+    public String getClassName() {
+        return className;
+    }
+
     public void setClassName(String className) {
         this.className = className;
     }
 
-    public void setMethods(List<String> methods) {
-        this.methods = methods;
+    public boolean isInterface() {
+        return isInterface;
     }
 
-    public List<String> getAnnotations() {
-        return annotations;
-    }
-
-    public void setAnnotations(List<String> annotations) {
-        this.annotations = annotations;
-    }
-
-    public List<String> getFields() {
-        return fields;
-    }
-
-    public void setFields(List<String> fields) {
-        this.fields = fields;
+    public void setInterface(boolean anInterface) {
+        isInterface = anInterface;
     }
 
     public boolean isAbstract() {
@@ -89,13 +83,45 @@ public class ParsedClass {
         isAbstract = anAbstract;
     }
 
-    public boolean isInterface() {
-        return isInterface;
+    // ----------------------------
+    // Methods
+    // ----------------------------
+
+    public List<ParsedMethod> getMethods() {
+        return methods;
     }
 
-    public void setInterface(boolean anInterface) {
-        isInterface = anInterface;
+    public void setMethods(List<ParsedMethod> methods) {
+        this.methods = methods;
     }
+
+    // ----------------------------
+    // Fields
+    // ----------------------------
+
+    public List<ParsedField> getFields() {
+        return fields;
+    }
+
+    public void setFields(List<ParsedField> fields) {
+        this.fields = fields;
+    }
+
+    // ----------------------------
+    // Annotations
+    // ----------------------------
+
+    public List<String> getAnnotations() {
+        return annotations;
+    }
+
+    public void setAnnotations(List<String> annotations) {
+        this.annotations = annotations;
+    }
+
+    // ----------------------------
+    // Inheritance
+    // ----------------------------
 
     public String getExtendsClass() {
         return extendsClass;
@@ -112,6 +138,10 @@ public class ParsedClass {
     public void setImplementedInterfaces(List<String> implementedInterfaces) {
         this.implementedInterfaces = implementedInterfaces;
     }
+
+    // ----------------------------
+    // Metrics
+    // ----------------------------
 
     public int getConstructorCount() {
         return constructorCount;
@@ -159,5 +189,26 @@ public class ParsedClass {
 
     public void setLineCount(int lineCount) {
         this.lineCount = lineCount;
+    }
+
+    @Override
+    public String toString() {
+        return "ParsedClass{" +
+                "packageName='" + packageName + '\'' +
+                ", className='" + className + '\'' +
+                ", isInterface=" + isInterface +
+                ", isAbstract=" + isAbstract +
+                ", methods=" + methods +
+                ", fields=" + fields +
+                ", annotations=" + annotations +
+                ", extendsClass='" + extendsClass + '\'' +
+                ", implementedInterfaces=" + implementedInterfaces +
+                ", constructorCount=" + constructorCount +
+                ", publicMethodCount=" + publicMethodCount +
+                ", privateMethodCount=" + privateMethodCount +
+                ", protectedMethodCount=" + protectedMethodCount +
+                ", staticMethodCount=" + staticMethodCount +
+                ", lineCount=" + lineCount +
+                '}';
     }
 }

@@ -11,17 +11,26 @@ public class RepositoryService {
     private final GitCloneService gitCloneService;
     private final ProjectParser projectParser;
 
+    private ProjectReport latestProjectReport;
+
     public RepositoryService(GitCloneService gitCloneService,
                              ProjectParser projectParser) {
-
         this.gitCloneService = gitCloneService;
         this.projectParser = projectParser;
     }
 
     public ProjectReport analyzeRepository(String repositoryUrl) {
 
-        String repositoryPath = gitCloneService.cloneRepository(repositoryUrl);
+        String repositoryPath =
+                gitCloneService.cloneRepository(repositoryUrl);
 
-        return projectParser.scanProject(repositoryPath);
+        latestProjectReport =
+                projectParser.scanProject(repositoryPath);
+
+        return latestProjectReport;
+    }
+
+    public ProjectReport getLatestProjectReport() {
+        return latestProjectReport;
     }
 }

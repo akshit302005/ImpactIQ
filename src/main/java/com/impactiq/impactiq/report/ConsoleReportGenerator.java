@@ -1,5 +1,8 @@
 package com.impactiq.impactiq.report;
 
+import com.impactiq.impactiq.analyzer.security.SecurityIssue;
+import com.impactiq.impactiq.analyzer.security.SecurityReport;
+import com.impactiq.impactiq.analyzer.smell.CodeSmell;
 import com.impactiq.impactiq.metrics.ProjectMetrics;
 import com.impactiq.impactiq.metrics.ScoreBreakdown;
 import com.impactiq.impactiq.ruleengine.RuleResult;
@@ -76,6 +79,53 @@ public class ConsoleReportGenerator implements ReportGenerator {
                     analysis.getParsedClass().getFields().size());
 
             System.out.println("\nComplexity");
+
+            System.out.println("\nCode Smells");
+
+            if (!analysis.getSmellReport().hasSmells()) {
+
+                System.out.println("None");
+
+            } else {
+
+                for (CodeSmell smell :
+                        analysis.getSmellReport().getSmells()) {
+
+                    System.out.println(
+                            smell.getSeverity()
+                                    + " : "
+                                    + smell.getType());
+
+                    System.out.println(
+                            "Reason : "
+                                    + smell.getDescription());
+
+                    System.out.println();
+                }
+
+            }
+
+            System.out.println("\nSecurity Analysis");
+
+            SecurityReport securityReport = analysis.getSecurityReport();
+
+            if (securityReport == null || !securityReport.hasIssues()) {
+
+                System.out.println("No security issues detected.");
+
+            } else {
+
+                for (SecurityIssue issue : securityReport.getIssues()) {
+
+                    System.out.println(
+                            issue.getSeverity() + " : " + issue.getType());
+
+                    System.out.println(
+                            "Reason : " + issue.getDescription());
+
+                    System.out.println();
+                }
+            }
 
             System.out.println("Score : "
                     + analysis.getComplexityReport().getScore());

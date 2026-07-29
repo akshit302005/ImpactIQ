@@ -1,7 +1,7 @@
 package com.impactiq.impactiq.parser;
 
-import com.impactiq.impactiq.analyzer.ComplexityAnalyzer;
-import com.impactiq.impactiq.analyzer.ComplexityReport;
+import com.impactiq.impactiq.analysis.project.ProjectAnalysisReport;
+import com.impactiq.impactiq.analysis.project.ProjectAnalysisService;
 import com.impactiq.impactiq.dto.ParsedClass;
 import com.impactiq.impactiq.metrics.MetricsCalculator;
 import com.impactiq.impactiq.metrics.ProjectMetrics;
@@ -23,8 +23,7 @@ public class ProjectParser {
     private final RuleEngine ruleEngine;
     private final MetricsCalculator metricsCalculator;
     private final ReportGenerator reportGenerator;
-
-    private final ComplexityAnalyzer complexityAnalyzer;
+    private final ProjectAnalysisService projectAnalysisService;
 
     public ProjectParser(
             JavaFileScanner javaFileScanner,
@@ -32,14 +31,14 @@ public class ProjectParser {
             RuleEngine ruleEngine,
             MetricsCalculator metricsCalculator,
             ReportGenerator reportGenerator,
-            ComplexityAnalyzer complexityAnalyzer) {
+            ProjectAnalysisService projectAnalysisService) {
 
         this.javaFileScanner = javaFileScanner;
         this.javaParserService = javaParserService;
         this.ruleEngine = ruleEngine;
         this.metricsCalculator = metricsCalculator;
         this.reportGenerator = reportGenerator;
-        this.complexityAnalyzer = complexityAnalyzer;
+        this.projectAnalysisService = projectAnalysisService;
     }
 
     public ProjectReport scanProject(String repositoryPath) {
@@ -57,18 +56,25 @@ public class ProjectParser {
                 continue;
             }
 
-            List<RuleResult> ruleResults = ruleEngine.evaluate(parsedClass);
-
-            ComplexityReport complexityReport =
-                    complexityAnalyzer.analyze(parsedClass);
-
             AnalysisReport analysisReport = new AnalysisReport();
 
             analysisReport.setParsedClass(parsedClass);
-            analysisReport.setRuleResults(ruleResults);
+            analysisReport.setRuleResults(ruleEngine.evaluate(parsedClass));
+
+            ProjectAnalysisReport projectAnalysisReport =
+                    projectAnalysisService.analyze(parsedClass);
+
+            analysisReport.setProjectAnalysisReport(projectAnalysisReport);
+
+            // Populate legacy fields for existing code
             analysisReport.setComplexityReport(
-                    complexityAnalyzer.analyze(parsedClass)
-            );
+                    projectAnalysisReport.getComplexityReport());
+
+            analysisReport.setSmellReport(
+                    projectAnalysisReport.getSmellReport());
+
+            analysisReport.setSecurityReport(
+                    projectAnalysisReport.getSecurityReport());
 
             projectReport.addReport(analysisReport);
         }
@@ -77,10 +83,8 @@ public class ProjectParser {
 
         projectReport.setProjectMetrics(metrics);
 
-        // Generate console report
         reportGenerator.generate(projectReport);
 
-        // Return the report for future API/AI/database use
         return projectReport;
     }
 }
