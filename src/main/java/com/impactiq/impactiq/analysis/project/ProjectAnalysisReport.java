@@ -1,5 +1,6 @@
 package com.impactiq.impactiq.analysis.project;
 
+import com.impactiq.impactiq.ai.AIReview;
 import com.impactiq.impactiq.analysis.dependency.DependencyReport;
 import com.impactiq.impactiq.analysis.impact.ImpactReport;
 import com.impactiq.impactiq.analyzer.ComplexityReport;
@@ -19,6 +20,8 @@ public class ProjectAnalysisReport {
     private DependencyReport dependencyReport;
 
     private ImpactReport impactReport;
+
+    private AIReview aiReview;
 
     public ProjectAnalysisReport() {
     }
@@ -81,5 +84,13 @@ public class ProjectAnalysisReport {
                 ", dependencyReport=" + dependencyReport +
                 ", impactReport=" + impactReport +
                 '}';
+    }
+
+    public AIReview getAiReview() {
+        return aiReview;
+    }
+
+    public void setAiReview(AIReview aiReview) {
+        this.aiReview = aiReview;
     }
 }
