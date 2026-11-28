@@ -65,8 +65,9 @@ function Sidebar() {
             sx={{
                 width: 250,
                 height: "100vh",
-                bgcolor: "#0c0c0f",
-                borderRight: "1px solid rgba(255, 255, 255, 0.08)",
+                bgcolor: "background.paper",
+                borderRight: 1,
+                borderColor: "divider",
                 display: "flex",
                 flexDirection: "column",
                 position: "fixed",
@@ -77,7 +78,7 @@ function Sidebar() {
         >
             {/* Brand Header */}
             <Box sx={{ px: 3, py: 2.5 }}>
-                <Stack direction="row" spacing={1.25} alignItems="center">
+                <Stack direction="row" spacing={1.25} sx={{ alignItems: "center" }}>
                     <Box
                         sx={{
                             width: 28,
@@ -99,13 +100,17 @@ function Sidebar() {
                         <Typography
                             variant="subtitle1"
                             fontWeight={700}
-                            sx={{ letterSpacing: "-0.02em", lineHeight: 1.1, color: "#f4f4f5" }}
+                            sx={{
+                                letterSpacing: "-0.02em",
+                                lineHeight: 1.1,
+                                color: "text.primary",
+                            }}
                         >
                             ImpactIQ
                         </Typography>
                         <Typography
                             variant="caption"
-                            sx={{ color: "#71717a", fontSize: "0.7rem" }}
+                            sx={{ color: "text.secondary", fontSize: "0.7rem" }}
                         >
                             Software Intelligence
                         </Typography>
@@ -113,7 +118,7 @@ function Sidebar() {
                 </Stack>
             </Box>
 
-            <Divider sx={{ borderColor: "rgba(255, 255, 255, 0.06)" }} />
+            <Divider />
 
             {/* Navigation */}
             <List sx={{ px: 1.5, py: 2, flex: 1 }}>
@@ -128,20 +133,20 @@ function Sidebar() {
                             mb: 0.5,
                             py: 1,
                             px: 1.5,
-                            color: "#a1a1aa",
+                            color: "text.secondary",
                             border: "1px solid transparent",
                             transition: "all 0.15s ease",
                             "&.active": {
-                                bgcolor: "rgba(99, 102, 241, 0.14)",
-                                color: "#ffffff",
+                                bgcolor: "rgba(99, 102, 241, 0.12)",
+                                color: "primary.main",
                                 borderColor: "rgba(99, 102, 241, 0.3)",
                                 "& .MuiListItemIcon-root": {
-                                    color: "#818cf8",
+                                    color: "primary.main",
                                 },
                             },
                             "&:hover": {
-                                bgcolor: "rgba(255, 255, 255, 0.04)",
-                                color: "#f4f4f5",
+                                bgcolor: "action.hover",
+                                color: "text.primary",
                             },
                         }}
                     >
@@ -161,7 +166,7 @@ function Sidebar() {
 
             {/* Bottom User Card */}
             <Box sx={{ p: 1.5 }}>
-                <Divider sx={{ borderColor: "rgba(255, 255, 255, 0.06)", mb: 1.5 }} />
+                <Divider sx={{ mb: 1.5 }} />
                 <Box
                     onClick={() => navigate("/profile")}
                     sx={{
@@ -174,8 +179,8 @@ function Sidebar() {
                         border: "1px solid transparent",
                         transition: "all 0.15s ease",
                         "&:hover": {
-                            bgcolor: "rgba(255, 255, 255, 0.04)",
-                            borderColor: "rgba(255, 255, 255, 0.08)",
+                            bgcolor: "action.hover",
+                            borderColor: "divider",
                         },
                     }}
                 >
@@ -183,8 +188,8 @@ function Sidebar() {
                         sx={{
                             width: 34,
                             height: 34,
-                            bgcolor: "rgba(99, 102, 241, 0.2)",
-                            color: "#a5b4fc",
+                            bgcolor: "rgba(99, 102, 241, 0.16)",
+                            color: "primary.main",
                             fontSize: "0.8rem",
                             fontWeight: 700,
                             border: "1px solid rgba(99, 102, 241, 0.35)",
@@ -197,14 +202,18 @@ function Sidebar() {
                             variant="body2"
                             fontWeight={600}
                             noWrap
-                            sx={{ color: "#f4f4f5", lineHeight: 1.2 }}
+                            sx={{ color: "text.primary", lineHeight: 1.2 }}
                         >
                             {user?.name || "Developer"}
                         </Typography>
                         <Typography
                             variant="caption"
                             noWrap
-                            sx={{ color: "#71717a", display: "block", fontSize: "0.72rem" }}
+                            sx={{
+                                color: "text.secondary",
+                                display: "block",
+                                fontSize: "0.72rem",
+                            }}
                         >
                             {user?.role || "ImpactIQ v1.0"}
                         </Typography>

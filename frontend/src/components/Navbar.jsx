@@ -6,9 +6,13 @@ import {
     Avatar,
     Tooltip,
     Stack,
+    IconButton,
 } from "@mui/material";
+import LightModeOutlinedIcon from "@mui/icons-material/LightModeOutlined";
+import DarkModeOutlinedIcon from "@mui/icons-material/DarkModeOutlined";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import { useColorMode } from "../context/ThemeContext";
 
 const PAGE_TITLES = {
     "/": "Overview",
@@ -21,9 +25,11 @@ const PAGE_TITLES = {
 
 function Navbar() {
     const { user } = useAuth();
+    const { mode, toggleColorMode } = useColorMode();
     const navigate = useNavigate();
     const location = useLocation();
 
+    const isDark = mode === "dark";
     const pageTitle = PAGE_TITLES[location.pathname] || "ImpactIQ";
 
     const initials = (user?.name || "IQ")
@@ -40,21 +46,25 @@ function Navbar() {
             sx={{
                 ml: "250px",
                 width: "calc(100% - 250px)",
-                bgcolor: "rgba(9, 9, 11, 0.75)",
+                bgcolor: isDark
+                    ? "rgba(9, 9, 11, 0.75)"
+                    : "rgba(255, 255, 255, 0.8)",
                 backdropFilter: "blur(12px)",
-                borderBottom: "1px solid rgba(255, 255, 255, 0.08)",
+                borderBottom: 1,
+                borderColor: "divider",
+                color: "text.primary",
             }}
         >
             <Toolbar sx={{ justifyContent: "space-between", minHeight: 64 }}>
                 <Typography
                     variant="subtitle1"
                     fontWeight={600}
-                    sx={{ color: "#f4f4f5", letterSpacing: "-0.01em" }}
+                    sx={{ letterSpacing: "-0.01em" }}
                 >
                     {pageTitle}
                 </Typography>
 
-                <Stack direction="row" spacing={2} alignItems="center">
+                <Stack direction="row" spacing={1.5} sx={{ alignItems: "center" }}>
                     {/* Engine Status Pill */}
                     <Box
                         sx={{
@@ -64,8 +74,11 @@ function Navbar() {
                             px: 1.5,
                             py: 0.5,
                             borderRadius: 999,
-                            bgcolor: "rgba(255, 255, 255, 0.03)",
-                            border: "1px solid rgba(255, 255, 255, 0.08)",
+                            bgcolor: isDark
+                                ? "rgba(255, 255, 255, 0.03)"
+                                : "rgba(0, 0, 0, 0.03)",
+                            border: 1,
+                            borderColor: "divider",
                         }}
                     >
                         <Box
@@ -79,11 +92,32 @@ function Navbar() {
                         />
                         <Typography
                             variant="caption"
-                            sx={{ color: "#a1a1aa", fontWeight: 500 }}
+                            color="text.secondary"
+                            sx={{ fontWeight: 500 }}
                         >
                             Static Analysis Engine
                         </Typography>
                     </Box>
+
+                    {/* Theme Toggle */}
+                    <Tooltip title={isDark ? "Switch to light mode" : "Switch to dark mode"}>
+                        <IconButton
+                            onClick={toggleColorMode}
+                            size="small"
+                            sx={{
+                                border: 1,
+                                borderColor: "divider",
+                                color: "text.secondary",
+                                "&:hover": { color: "text.primary" },
+                            }}
+                        >
+                            {isDark ? (
+                                <LightModeOutlinedIcon fontSize="small" />
+                            ) : (
+                                <DarkModeOutlinedIcon fontSize="small" />
+                            )}
+                        </IconButton>
+                    </Tooltip>
 
                     {/* Clickable User Avatar */}
                     <Tooltip title={user?.name ? `${user.name} · Profile` : "Profile"}>
@@ -93,16 +127,13 @@ function Navbar() {
                                 width: 34,
                                 height: 34,
                                 cursor: "pointer",
-                                bgcolor: "rgba(99, 102, 241, 0.2)",
-                                color: "#a5b4fc",
+                                bgcolor: isDark
+                                    ? "rgba(99, 102, 241, 0.2)"
+                                    : "rgba(79, 70, 229, 0.12)",
+                                color: isDark ? "#a5b4fc" : "#4f46e5",
                                 fontSize: "0.8rem",
                                 fontWeight: 700,
                                 border: "1px solid rgba(99, 102, 241, 0.4)",
-                                transition: "all 0.15s ease",
-                                "&:hover": {
-                                    borderColor: "#818cf8",
-                                    bgcolor: "rgba(99, 102, 241, 0.3)",
-                                },
                             }}
                         >
                             {initials}

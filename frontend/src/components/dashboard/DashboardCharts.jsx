@@ -1,4 +1,12 @@
-import { Box, Typography, Paper, Divider, Stack, Chip } from "@mui/material";
+import {
+    Box,
+    Typography,
+    Paper,
+    Divider,
+    Stack,
+    Chip,
+    useTheme,
+} from "@mui/material";
 import {
     ResponsiveContainer,
     PieChart,
@@ -26,15 +34,21 @@ function CustomTooltip({ active, payload, label }) {
             sx={{
                 px: 2,
                 py: 1.2,
-                bgcolor: "#0f172a",
-                border: "1px solid #334155",
-                boxShadow: "0 8px 24px rgba(0,0,0,0.4)",
+                bgcolor: "background.paper",
+                border: 1,
+                borderColor: "divider",
+                boxShadow: "0 8px 24px rgba(0, 0, 0, 0.25)",
             }}
         >
             <Typography variant="caption" color="text.secondary" display="block">
                 {label}
             </Typography>
-            <Typography variant="subtitle2" fontWeight="bold" color="primary.light">
+            <Typography
+                variant="subtitle2"
+                fontWeight="bold"
+                color="primary.main"
+                sx={{ fontFamily: '"JetBrains Mono", monospace' }}
+            >
                 {payload[0].value}
             </Typography>
         </Paper>
@@ -42,6 +56,9 @@ function CustomTooltip({ active, payload, label }) {
 }
 
 function DashboardCharts({ metrics }) {
+    const theme = useTheme();
+    const isDark = theme.palette.mode === "dark";
+
     const score = Math.min(100, Math.max(0, metrics.maintainabilityScore || 0));
     const health = getHealthMeta(score);
 
@@ -71,13 +88,18 @@ function DashboardCharts({ metrics }) {
             <Paper
                 sx={{
                     p: 3,
-                    bgcolor: "background.paper",
-                    border: "1px solid #1e293b",
                     display: "flex",
                     flexDirection: "column",
                 }}
             >
-                <Stack direction="row" justifyContent="space-between" alignItems="center">
+                <Stack
+                    direction="row"
+                    sx={{
+                        width: "100%",
+                        justifyContent: "space-between",
+                        alignItems: "center",
+                    }}
+                >
                     <Typography variant="h6" fontWeight="bold">
                         Maintainability Health
                     </Typography>
@@ -86,11 +108,11 @@ function DashboardCharts({ metrics }) {
                         color={health.chip}
                         size="small"
                         variant="outlined"
-                        sx={{ fontWeight: "bold" }}
+                        sx={{ fontWeight: "bold", flexShrink: 0 }}
                     />
                 </Stack>
 
-                <Divider sx={{ borderColor: "#1e293b", my: 2 }} />
+                <Divider sx={{ my: 2 }} />
 
                 <Box sx={{ position: "relative", width: "100%", height: 240 }}>
                     <ResponsiveContainer width="100%" height="100%">
@@ -107,7 +129,7 @@ function DashboardCharts({ metrics }) {
                                 stroke="none"
                             >
                                 <Cell fill={health.color} />
-                                <Cell fill="#1e293b" />
+                                <Cell fill={isDark ? "#1e293b" : "#e2e8f0"} />
                             </Pie>
                         </PieChart>
                     </ResponsiveContainer>
@@ -123,7 +145,14 @@ function DashboardCharts({ metrics }) {
                             pointerEvents: "none",
                         }}
                     >
-                        <Typography variant="h3" fontWeight="bold" sx={{ color: health.color }}>
+                        <Typography
+                            variant="h3"
+                            fontWeight="bold"
+                            sx={{
+                                color: health.color,
+                                fontFamily: '"JetBrains Mono", monospace',
+                            }}
+                        >
                             {score}
                         </Typography>
                         <Typography variant="caption" color="text.secondary">
@@ -137,8 +166,6 @@ function DashboardCharts({ metrics }) {
             <Paper
                 sx={{
                     p: 3,
-                    bgcolor: "background.paper",
-                    border: "1px solid #1e293b",
                     display: "flex",
                     flexDirection: "column",
                 }}
@@ -147,7 +174,7 @@ function DashboardCharts({ metrics }) {
                     Codebase Composition
                 </Typography>
 
-                <Divider sx={{ borderColor: "#1e293b", my: 2 }} />
+                <Divider sx={{ my: 2 }} />
 
                 <Box sx={{ width: "100%", height: 240 }}>
                     <ResponsiveContainer width="100%" height="100%">
@@ -155,23 +182,39 @@ function DashboardCharts({ metrics }) {
                             data={structureData}
                             margin={{ top: 8, right: 16, left: -12, bottom: 0 }}
                         >
-                            <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" vertical={false} />
+                            <CartesianGrid
+                                strokeDasharray="3 3"
+                                stroke={theme.palette.divider}
+                                vertical={false}
+                            />
                             <XAxis
                                 dataKey="name"
-                                stroke="#94a3b8"
+                                stroke={theme.palette.text.secondary}
                                 fontSize={12}
                                 tickLine={false}
-                                axisLine={{ stroke: "#1e293b" }}
+                                axisLine={{ stroke: theme.palette.divider }}
                             />
                             <YAxis
-                                stroke="#94a3b8"
+                                stroke={theme.palette.text.secondary}
                                 fontSize={12}
                                 tickLine={false}
                                 axisLine={false}
                                 allowDecimals={false}
                             />
-                            <Tooltip content={<CustomTooltip />} cursor={{ fill: "rgba(99,102,241,0.08)" }} />
-                            <Bar dataKey="count" fill="#6366f1" radius={[6, 6, 0, 0]} maxBarSize={48} />
+                            <Tooltip
+                                content={<CustomTooltip />}
+                                cursor={{
+                                    fill: isDark
+                                        ? "rgba(99, 102, 241, 0.08)"
+                                        : "rgba(79, 70, 229, 0.06)",
+                                }}
+                            />
+                            <Bar
+                                dataKey="count"
+                                fill={theme.palette.primary.main}
+                                radius={[6, 6, 0, 0]}
+                                maxBarSize={48}
+                            />
                         </BarChart>
                     </ResponsiveContainer>
                 </Box>
