@@ -1,6 +1,5 @@
-
 import { useState } from "react";
-
+import { useNavigate } from "react-router-dom";
 import {
     Box,
     Typography,
@@ -9,27 +8,52 @@ import {
     Button,
     Stack,
     Alert,
+    CircularProgress,
 } from "@mui/material";
-
 import GitHubIcon from "@mui/icons-material/GitHub";
 import AnalyticsIcon from "@mui/icons-material/Analytics";
+import { analyzeRepository } from "../api/repositoryApi";
 
 function RepositoryAnalysis() {
     const [repoUrl, setRepoUrl] = useState("");
-    const [message, setMessage] = useState("");
+    const [loading, setLoading] = useState(false);
+    const [error, setError] = useState("");
+    const [success, setSuccess] = useState("");
+    const navigate = useNavigate();
 
-    const handleAnalyze = () => {
-        if (!repoUrl.trim()) {
-            setMessage("Please enter a repository URL.");
+    const handleAnalyze = async () => {
+        const trimmedUrl = repoUrl.trim();
+        setError("");
+        setSuccess("");
+
+        if (!trimmedUrl) {
+            setError("Please enter a repository URL.");
             return;
         }
 
-        if (!repoUrl.startsWith("https://github.com/")) {
-            setMessage("Please enter a valid GitHub repository URL.");
+        if (!trimmedUrl.startsWith("https://github.com/")) {
+            setError("Please enter a valid GitHub repository URL.");
             return;
         }
 
-        setMessage("Repository URL validated. Backend integration is next!");
+        setLoading(true);
+        try {
+            const report = await analyzeRepository(trimmedUrl);
+            console.log("Analysis Report:", report);
+            setSuccess("Repository analyzed successfully! Redirecting to dashboard...");
+
+            setTimeout(() => {
+                navigate("/", { state: { report } });
+            }, 1000);
+        } catch (err) {
+            const errorMessage =
+                err.response?.data?.message ||
+                err.response?.data ||
+                "Failed to analyze repository. Make sure the Spring Boot backend is running on port 8080.";
+            setError(typeof errorMessage === "string" ? errorMessage : "Analysis failed.");
+        } finally {
+            setLoading(false);
+        }
     };
 
     return (
@@ -67,9 +91,11 @@ function RepositoryAnalysis() {
                     label="GitHub Repository URL"
                     placeholder="https://github.com/username/repository"
                     value={repoUrl}
+                    disabled={loading}
                     onChange={(e) => {
                         setRepoUrl(e.target.value);
-                        setMessage("");
+                        setError("");
+                        setSuccess("");
                     }}
                     sx={{ mb: 3 }}
                 />
@@ -77,7 +103,14 @@ function RepositoryAnalysis() {
                 <Button
                     variant="contained"
                     size="large"
-                    startIcon={<AnalyticsIcon />}
+                    disabled={loading}
+                    startIcon={
+                        loading ? (
+                            <CircularProgress size={20} color="inherit" />
+                        ) : (
+                            <AnalyticsIcon />
+                        )
+                    }
                     onClick={handleAnalyze}
                     sx={{
                         px: 4,
@@ -86,12 +119,18 @@ function RepositoryAnalysis() {
                         fontWeight: "bold",
                     }}
                 >
-                    Analyze Repository
+                    {loading ? "Analyzing Repository..." : "Analyze Repository"}
                 </Button>
 
-                {message && (
-                    <Alert severity={message.startsWith("Repository URL validated") ? "success" : "warning"} sx={{ mt: 3 }}>
-                        {message}
+                {error && (
+                    <Alert severity="error" sx={{ mt: 3 }}>
+                        {error}
+                    </Alert>
+                )}
+
+                {success && (
+                    <Alert severity="success" sx={{ mt: 3 }}>
+                        {success}
                     </Alert>
                 )}
             </Paper>

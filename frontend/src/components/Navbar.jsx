@@ -1,7 +1,38 @@
+import {
+    AppBar,
+    Toolbar,
+    Typography,
+    Box,
+    Avatar,
+    Tooltip,
+    Stack,
+} from "@mui/material";
+import { useLocation, useNavigate } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
 
-import { AppBar, Toolbar, Typography, Box, Avatar } from "@mui/material";
+const PAGE_TITLES = {
+    "/": "Overview",
+    "/repository": "Repository Analysis",
+    "/hotspots": "Hotspots",
+    "/classes": "Class Explorer",
+    "/dependencies": "Dependency Graph",
+    "/profile": "Profile",
+};
 
 function Navbar() {
+    const { user } = useAuth();
+    const navigate = useNavigate();
+    const location = useLocation();
+
+    const pageTitle = PAGE_TITLES[location.pathname] || "ImpactIQ";
+
+    const initials = (user?.name || "IQ")
+        .split(" ")
+        .map((n) => n[0])
+        .join("")
+        .toUpperCase()
+        .slice(0, 2);
+
     return (
         <AppBar
             position="fixed"
@@ -9,24 +40,75 @@ function Navbar() {
             sx={{
                 ml: "250px",
                 width: "calc(100% - 250px)",
-                bgcolor: "#0b1120",
-                borderBottom: "1px solid #1e293b",
+                bgcolor: "rgba(9, 9, 11, 0.75)",
+                backdropFilter: "blur(12px)",
+                borderBottom: "1px solid rgba(255, 255, 255, 0.08)",
             }}
         >
-            <Toolbar sx={{ justifyContent: "space-between" }}>
-                <Typography variant="h6" fontWeight="medium">
-                    Software Quality Dashboard
+            <Toolbar sx={{ justifyContent: "space-between", minHeight: 64 }}>
+                <Typography
+                    variant="subtitle1"
+                    fontWeight={600}
+                    sx={{ color: "#f4f4f5", letterSpacing: "-0.01em" }}
+                >
+                    {pageTitle}
                 </Typography>
 
-                <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
-                    <Typography variant="body2" color="text.secondary">
-                        Static Analysis Engine
-                    </Typography>
+                <Stack direction="row" spacing={2} alignItems="center">
+                    {/* Engine Status Pill */}
+                    <Box
+                        sx={{
+                            display: "flex",
+                            alignItems: "center",
+                            gap: 1,
+                            px: 1.5,
+                            py: 0.5,
+                            borderRadius: 999,
+                            bgcolor: "rgba(255, 255, 255, 0.03)",
+                            border: "1px solid rgba(255, 255, 255, 0.08)",
+                        }}
+                    >
+                        <Box
+                            sx={{
+                                width: 7,
+                                height: 7,
+                                borderRadius: "50%",
+                                bgcolor: "#22c55e",
+                                boxShadow: "0 0 8px rgba(34, 197, 94, 0.6)",
+                            }}
+                        />
+                        <Typography
+                            variant="caption"
+                            sx={{ color: "#a1a1aa", fontWeight: 500 }}
+                        >
+                            Static Analysis Engine
+                        </Typography>
+                    </Box>
 
-                    <Avatar sx={{ bgcolor: "primary.main", width: 34, height: 34 }}>
-                        IQ
-                    </Avatar>
-                </Box>
+                    {/* Clickable User Avatar */}
+                    <Tooltip title={user?.name ? `${user.name} · Profile` : "Profile"}>
+                        <Avatar
+                            onClick={() => navigate("/profile")}
+                            sx={{
+                                width: 34,
+                                height: 34,
+                                cursor: "pointer",
+                                bgcolor: "rgba(99, 102, 241, 0.2)",
+                                color: "#a5b4fc",
+                                fontSize: "0.8rem",
+                                fontWeight: 700,
+                                border: "1px solid rgba(99, 102, 241, 0.4)",
+                                transition: "all 0.15s ease",
+                                "&:hover": {
+                                    borderColor: "#818cf8",
+                                    bgcolor: "rgba(99, 102, 241, 0.3)",
+                                },
+                            }}
+                        >
+                            {initials}
+                        </Avatar>
+                    </Tooltip>
+                </Stack>
             </Toolbar>
         </AppBar>
     );
